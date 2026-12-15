@@ -40,6 +40,6 @@
 
 工作流 `.github/workflows/release.yml` 对拉取请求和 main 只做检查。正式标签会额外创建 GitHub Release、上传压缩包和 SHA-256 摘要，并使用 GitHub 托管运行器的 OIDC 身份发布同一份文件到 npm。只有发布作业可以写入对应平台，测试作业不需要仓库写权限。
 
-npm 包的 [Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) 指向仓库 `shen866/dsh-browser-annotate`、文件 `release.yml`，不指定环境，仅授权 publish。首次配置或重建信任关系后，需在两天内通过该工作流成功发布。无需添加 npm 长期令牌。npm 账号资料可能公开，请在发布前核对邮箱。
+npm 包的 [Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) 指向仓库 `shen866/dsh-browser-annotate`、文件 `release.yml`，不指定环境。使用 `--allow-publish` 创建绑定，npm 返回的权限包含发布和暂存。工作流直接发布稳定版。首次配置或重建信任关系后，需在两天内通过该工作流成功发布。无需添加 npm 长期令牌。npm 账号资料可能公开，请在发布前核对邮箱。
 
-只有 npm 步骤失败时，在原运行中重试失败的作业。也可在 Actions 选择原版本标签手动运行。已存在的 Release 压缩包必须一致，已存在的 npm 版本必须通过 SHA-512 校验。发现内容冲突时停止，修正后发布新版本，不移动公开标签。
+发布后，npm 的版本索引和压缩包可能先后可用。工作流会分别等待并校验 SHA-512，再下载注册表的文件与 GitHub 附件逐字节比对。若日志已经显示发布成功，先等待公开源同步，不要手动重发。只有 npm 步骤失败时，在原运行中重试失败的作业。也可在 Actions 选择原版本标签手动运行。已存在的 Release 压缩包必须一致。发现内容冲突时停止，修正后发布新版本，不移动公开标签。

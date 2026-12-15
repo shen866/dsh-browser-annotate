@@ -73,7 +73,7 @@ jobs:
       contents: read
       id-token: write
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -90,8 +90,13 @@ jobs:
           status=$(curl -sS -o metadata.json -w '%{http_code}' "$url")
           if [[ "$status" == 404 ]]; then
             npm publish "./$file" --ignore-scripts --access public --provenance --registry=https://registry.npmjs.org/
-            curl -fsS --retry 5 --retry-all-errors -o metadata.json "$url"
+            # The registry can return 404 for several minutes after accepting a publish.
+            # Retry only reads. A published npm version cannot be replaced.
+            curl -fsS --retry 40 --retry-delay 15 --retry-all-errors -o metadata.json "$url"
           else
             test "$status" = 200
           fi
           test "$(jq -r .dist.integrity metadata.json)" = "sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+          curl -fsS --retry 40 --retry-delay 15 --retry-all-errors -o registry.tgz \
+            "https://registry.npmjs.org/@shen866/dsh-browser-annotate/-/dsh-browser-annotate-${version}.tgz"
+          cmp "$file" registry.tgz
