@@ -1,0 +1,8 @@
+# Replace the shipped Sidebar Browser with this annotated fork. The fork
+# registers the same `browser` tab type and `BROWSER_ID` slot keys, so existing
+# Browser tabs and saved navigation are preserved.
+- id: ui-sidebar-browser
+  disabled: true
+- insert:
+    - id: dsh-browser-annotate
+      name: '@local/dsh-browser-annotate'
