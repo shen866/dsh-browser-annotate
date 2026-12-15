@@ -19,7 +19,7 @@ import css from '../view/Browser.module.css'
 type PanelKey =
   | 'annotate.panel' | 'annotate.count' | 'annotate.edit' | 'annotate.delete'
   | 'annotate.save' | 'annotate.cancelEdit' | 'annotate.closePanel' | 'annotate.removeAll'
-  | 'annotate.screenshot' | 'annotate.styles'
+  | 'annotate.screenshot' | 'annotate.styles' | 'annotate.excerpt'
 
 interface PanelInputState extends ChipInputState {
   readonly phase: string
@@ -283,6 +283,9 @@ export function ComposerPanel(props: PanelProps): ReactNode {
                     </div>
                   )
                   : annotation.comment.trim() && <p className={css.annotationComment}>{annotation.comment}</p>}
+                {annotation.element.text && <blockquote className={css.annotationComment}>
+                  {t('annotate.excerpt')} · {annotation.element.text}
+                </blockquote>}
                 {annotation.styles.length > 0 && (
                   <ul className={css.annotationStyleList} aria-label={t('annotate.styles')}>
                     {annotation.styles.map(change => (

@@ -31,7 +31,7 @@ try {
     }
     window.__ModuleLoader__ = { load: ({ factory }) => { window.plugin = factory(name => modules[name]) } }
   })
-  await page.addScriptTag({ path: 'lib/client.js' })
+  await page.addScriptTag({ path: process.env.CLIENT_PATH ?? 'lib/client.js' })
   await page.evaluate(() => {
     const slots = {}
     const locale = { bind: () => key => window.zh[key], register: (_, d) => { window.zh = d.zh } }
@@ -53,10 +53,16 @@ try {
           Heading<input value="test-private"><textarea>test-private</textarea>
           <div contenteditable="true">test-private</div>
         </div><div style="height:700px"></div></div>`
+      doc.title = 'private-title'
+      const extra = doc.createElement('div')
+      extra.innerHTML = '<select><option>test-private</option></select><span hidden>test-private</span><span style="display:none">test-private</span>'
+      doc.getElementById('target').append(extra)
+      window.captures = 0
       window.doc = doc
       window.targetNode = doc.getElementById('target')
       guest.executeJavaScript = async code => structuredClone(frame.contentWindow.eval(code))
       guest.capturePage = async () => {
+        window.captures++
         if (window.failCapture) throw Error('no screenshot')
         const canvas = document.createElement('canvas')
         canvas.width = 420
@@ -121,7 +127,16 @@ try {
   await page.setViewportSize({ width: 235, height: 330 })
   await click('标注页面元素')
   await pick()
-  await page.getByRole('checkbox').uncheck()
+  const screenshot = page.getByRole('checkbox', { name: '页面截图' })
+  const excerpt = page.getByRole('checkbox', { name: '元素文本' })
+  assert.equal(await screenshot.isChecked(), false)
+  assert.equal(await excerpt.isChecked(), false)
+  assert.equal(await page.evaluate(() => captures), 0)
+  await excerpt.check()
+  const preview = page.getByRole('textbox', { name: '元素文本' })
+  await preview.waitFor()
+  await page.waitForFunction(() => document.querySelector('textarea')?.value === 'Heading')
+  await excerpt.uncheck()
   await styles()
   await field('width').waitFor()
   const bounds = await page.getByRole('dialog').boundingBox()
@@ -134,12 +149,20 @@ try {
   assert.equal(first.comment, '')
   assert.equal(first.element.rect.width, 160)
   assert.deepEqual(first.styles, [{ property: 'width', before: '160px', after: '195px' }])
-  assert.doesNotMatch(JSON.stringify(first), /test-private/)
+  assert.doesNotMatch(JSON.stringify(first), /test-private|private-title|Heading|data-dsh-annotation/)
+  assert.deepEqual(Object.keys(first.element).sort(), ['rect', 'selector', 'tag', 'xpath'])
+  assert.equal(await page.evaluate(() => captures), 0)
   assert.equal(await page.evaluate(() => targetNode.style.width), '195px')
   assert.equal(await markerCount(), 0)
   await click('标注页面元素')
   await pick()
-  await page.getByText('页面截图', { exact: true }).waitFor()
+  await screenshot.check()
+  await page.getByText(/截图包含当前可见区域/).waitFor()
+  await screenshot.uncheck()
+  await screenshot.check()
+  await page.getByText(/截图包含当前可见区域/).waitFor()
+  await excerpt.check()
+  await preview.fill('Reviewed excerpt')
   await styles()
   await field('width').fill('215px')
   await click('应用')
@@ -154,6 +177,8 @@ try {
   await page.evaluate(() => { window.failCapture = true })
   await click('标注页面元素')
   await pick()
+  assert.equal(await screenshot.isChecked(), false)
+  await screenshot.click()
   await page.getByText('截图失败，仅添加文字').waitFor()
   await field('评论').fill('Fallback')
   await click('加入草稿')
@@ -218,7 +243,8 @@ try {
   })
   const serialized = await page.evaluate(() => source.codec.serialize('s'))
   assert.match(serialized, /Screenshot: attached.*width: 195px -> 215px/s)
-  assert.doesNotMatch(serialized, /Comment:/)
+  assert.doesNotMatch(serialized, /Comment:|HTML:|URL:|private-title|test-private|Heading/)
+  assert.match(serialized, /Reviewed excerpt/)
   await page.evaluate(() => source.openReference(null, { ref: 's' }))
   await page.getByRole('list', { name: '样式修改' }).waitFor()
   assert.equal(await page.locator('article p').count(), 0)

@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Annotated browser",
-    "description": "Browse pages and annotate a page element with a screenshot and comment, then add it to the current session composer."
+    "description": "Pick page elements, preview CSS changes and stage them in a DSH draft with optional comments, text and screenshots."
   }
 }

@@ -35,17 +35,16 @@ export function isHighlight(value: unknown): value is BrowserHighlight {
 }
 
 /** Serializable description of one element returned by the guest page. */
-export interface BrowserAnnotatedElement {
+export interface AnnotationTarget {
   readonly tag: string
-  readonly id: string
-  readonly classes: string
   readonly selector: string
   readonly xpath: string
-  readonly text: string
-  readonly html: string
   readonly rect: BrowserAnnotatedRect
-  readonly url: string
-  readonly title: string
+  /** Only included when the user explicitly selects a text excerpt. */
+  readonly text?: string
+}
+
+export interface BrowserAnnotatedElement extends AnnotationTarget {
   /**
    * Opaque token written onto the guest element at pick time. Style edits use
    * it to find the exact element again even when the selector matches more
@@ -57,7 +56,7 @@ export interface BrowserAnnotatedElement {
 /** One payload moved from the annotation card into the current Session composer. */
 export interface BrowserAnnotationStage {
   /** Guest element description captured at click time. */
-  readonly element: BrowserAnnotatedElement
+  readonly element: AnnotationTarget
   /** Empty when the user supplies only CSS changes. */
   readonly comment: string
   /** Page screenshot with the picked element highlighted, when capture succeeded. */
@@ -82,13 +81,7 @@ export function isBrowserAnnotatedElement(value: unknown): value is BrowserAnnot
   const candidate = value as Partial<BrowserAnnotatedElement>
   return typeof candidate.selector === 'string'
     && typeof candidate.tag === 'string'
-    && typeof candidate.url === 'string'
-    && typeof candidate.title === 'string'
-    && typeof candidate.html === 'string'
     && typeof candidate.xpath === 'string'
-    && typeof candidate.text === 'string'
-    && typeof candidate.classes === 'string'
-    && typeof candidate.id === 'string'
     && typeof candidate.anchor === 'string'
     && /^data-dsh-annotation-[a-z0-9-]+$/u.test(candidate.anchor)
     && isRect(candidate.rect)

@@ -1,51 +1,58 @@
-# 浏览器标注（Annotated browser）
+# DSH 浏览器标注 · Browser Annotate
 
-在 DSH 桌面版右侧栏浏览网页，点选元素、预览 CSS 改动，再把样式改动、评论和可选截图加入当前会话的草稿。插件替换随附的 Sidebar Browser，保留地址栏、前进后退、刷新、外部打开、沙箱开关、Electron guest 租约和历史记录。
+[English](#english) · [下载最新版本](https://github.com/shen866/dsh-browser-annotate/releases/latest) · [MIT](LICENSE)
+
+在 DeepSeek Harness 桌面版的右侧浏览器里选中元素，预览 CSS，把修改前后的值加入会话草稿。**只改样式就能提交，评论、元素文本和截图都可省略。** 这是基于内置 Sidebar Browser 修改的社区插件，由 shen866 独立维护。
+
+![选中示例按钮，将 border-radius 改为 24px，截图与元素文本均未勾选](docs/preview.png)
+
+*Chromium 中的插件界面示例，使用模拟宿主和虚构页面。*
+
+## 安装和卸载
+
+适用范围为 DSH `>=0.3.0-rc.2 <0.4.0`。标注依赖桌面端的 Electron webview。Web 端只支持浏览。插件会替换当前 profile 的内置浏览器，沿用原有标签和导航状态。安装前请停用其他替换该浏览器的组合包，包括已链接的开发版。
+
+在 **插件 → 添加插件** 中粘贴以下安装地址，核对来源后安装并启用组合包。若提示重启，请重启 DSH。
+
+```text
+https://github.com/shen866/dsh-browser-annotate/releases/latest/download/dsh-browser-annotate.tgz
+```
+
+也可以从 [Releases](https://github.com/shen866/dsh-browser-annotate/releases) 下载压缩包和 `SHA256SUMS`，在下载目录执行 `shasum -a 256 -c SHA256SUMS`，然后安装压缩包的绝对路径。使用 npm 源时，先确认 [作用域包](https://www.npmjs.com/package/@shen866/dsh-browser-annotate) 已有目标版本。在添加插件窗口输入完整包名，或使用 CLI。
+
+```sh
+dsh plugin --profile desktop add @shen866/dsh-browser-annotate
+```
+
+卸载时，在插件页停用或移除 **整个组合包**，内置浏览器即恢复。只关闭其中的插件行会留下禁用原版浏览器的配置。CLI 用户可以运行 `dsh plugin --profile desktop remove @shen866/dsh-browser-annotate`。如果使用其他 profile，请替换命令中的 `desktop`。
 
 ## 使用
 
-1. 在右侧栏打开 **浏览器**，访问 HTTP(S) 页面，点击地址栏左侧的准星按钮。
-2. 移动鼠标查看高亮和元素简写。可以用滚轮或触控板滚动页面和内部滚动区域。点击目标元素后，卡片会显示完整选择器，光标自动进入评论框。
-3. 可以填写评论，也可以直接切到 **样式修改**。默认勾选 **页面截图**，取消勾选可只附带文字信息。截图失败时卡片会提示，仍可继续添加。
-4. 如需预览改动，切到 **样式修改**，按属性名筛选，例如输入 `color`。编辑右侧的值，点 **应用** 或在样式输入框按回车预览。清空单项并应用可恢复该项，点 **还原** 恢复全部。筛选不会丢掉其他行的改动。
-5. **只改样式也可以加入草稿，无需填写评论或先点应用。** 有评论或样式改动时，点击 **加入草稿** 或在评论框按回车。未应用的改动会先经过检查。若有无效值，卡片会标出对应属性并保留上次有效的预览，修正或还原后即可继续。
-6. 重复以上操作可添加多条注释。点击会话输入框里的 **「N 条注释」** 标签查看缩略图、元素、评论和样式差异。可以编辑、删除单条或移除全部。编辑评论时回车保存，Esc 取消。有样式改动的注释可以清空评论。
-7. 在会话输入框确认并发送消息。**加入草稿不会自动发送消息。** 输入框忙碌时，卡片保留当前内容并提示稍后重试。
+1. 在右侧浏览器打开 HTTP(S) 页面，点击准星。滚动到目标位置，点选高亮元素。嵌入的 iframe 只能选中外框。
+2. 切到 **样式修改**，可按属性名筛选。修改值后点 **应用** 或按回车预览，清空某项并应用可恢复该项。**还原** 撤销此次预览。也可以在 **评论** 页签只写评论。
+3. 点击 **加入草稿**。尚未应用的样式会先校验，无效值会标出。按 Esc 取消会撤销当前预览。已加入草稿的样式保留在页面上，删除注释不会撤销它。刷新页面后预览消失，插件不改写源码。
+4. 可重复标注。点会话输入框的注释标签，查看截图、文本和样式差异，编辑评论或删除注释。**加入草稿不会自动发送**，核对后再发送会话消息。
 
-按 Esc、再次点击准星或点卡片外的空白处可退出标注并撤销本次预览。成功加入草稿后，样式保留在当前页面的 DOM 中，删除注释不会撤销它。插件不改写页面源码，刷新后预览消失。
+## 隐私与权限
 
-## 截图与隐私
+- 标注通过桌面浏览器在当前页面执行脚本，读取元素位置和常用 CSS，写入临时定位属性并按操作修改内联样式。网站脚本可能察觉这些修改。插件不添加独立遥测服务。
+- 默认草稿包含元素标签、CSS 选择器、XPath、位置尺寸、修改的样式值和你填写的评论。标注不附带页面网址、标题或 HTML。**选择器可能含业务 ID，CSS 值也可能含敏感信息。** 浏览器导航历史仍由 DSH 管理。
+- **元素文本** 需逐次勾选，最多 300 字符，可复核、编辑或取消。读取会跳过常见输入控件、可编辑区域和部分隐藏内容，无法保证过滤所有隐私信息。
+- **页面截图** 仅在勾选时截取当时的整个可见区域，最长边限制为 1400 像素。截图会标记元素，其他可见内容不会自动打码。此后修改样式不会刷新截图，可取消再勾选以重拍。
+- 加入草稿会把所选内容交给 DSH 会话和附件服务。发送后可能由所配置的模型服务处理，保存期限和删除方式取决于宿主及服务商。请只分享有权披露的内容，避免在涉及账号、支付或客户资料的页面截图。网页内容可能带有恶意指令，请先审阅。
 
-- 点击选取时会在本地截取当前可见区域，标出元素并将最长边限制在 1400 像素。截图与坐标对应选取时的页面，后续样式改动以文字列出。卡片不显示截图预览。
-- 取消勾选 **页面截图** 后，图片不会加入草稿。文字信息仍包含页面 URL、标题、选择器、XPath、元素文本、HTML 片段、位置、评论与样式差异。
-- 插件会遮盖 HTML 中的 `value` 属性以及文本框、可编辑区域的部分内容。**截图中的可见信息、URL 参数和普通页面文本可能包含敏感信息。** 发送前请核对页面内容和附件。
+## English
 
-## 实现与限制
+Browser Annotate is an independent community extension for DeepSeek Harness Desktop (`>=0.3.0-rc.2 <0.4.0`). It replaces the built-in sidebar browser in the active profile. The web client supports browsing only. The screenshot above uses a mock host and sample data.
 
-- 只有桌面版 Electron `<webview>` 支持标注。Web 版可继续浏览。页面内嵌的 iframe 只能选中 iframe 本身。
-- 悬停通过 `executeJavaScript` 调用 `document.elementFromPoint`，只返回简写和边界框。每次最多保留一个进行中的探测，合并移动和滚动事件。点击选取后才读取 HTML、XPath 和计算样式，并写入本次选择独有的临时属性。关闭卡片时清理该属性。
-- 选取后暂停滚轮转发，方便编辑。页面脚本、动画和重新渲染仍可能改变元素位置或覆盖预览。样式表单只列出常用 CSS 属性，支持内联覆盖和 `!important`。
-- 会话内通过 `browser-page-annotation` 引用标签聚合注释。提交时由 `codec.serialize` 生成文字，截图以 inline image 内容块发送。编辑时截图只在注释面板中显示。发送失败或回车被菜单拦截时，插件会移除临时加入输入框的截图 ID，保留注释供重试。
+In **Plugins → Add plugin**, paste the [latest tarball URL](https://github.com/shen866/dsh-browser-annotate/releases/latest/download/dsh-browser-annotate.tgz) or install a downloaded archive. For npm, use the full scoped name `@shen866/dsh-browser-annotate` once the desired version is listed. Disable any other browser replacement first. To restore the original browser, disable or uninstall the **entire bundle**.
 
-## 开发与验证
+Select an element with the crosshair, edit a CSS property and choose **Add to draft**. Comments are optional. Review the annotations in the composer before sending. Escape cancels a preview. Staged changes affect the live DOM until reload and do not edit source files.
 
-推荐 Node.js 22.19 或更高版本。在插件目录执行以下命令。
+The extension runs scripts in the guest page to inspect elements and preview styles. By default, annotations include selectors, XPath, tag, geometry, CSS changes and your comments. They omit the page URL, title and HTML. Selectors and styles may still reveal identifiers. Page text (editable, up to 300 characters) and screenshots are separate opt-ins for each selection. Screenshots capture the **whole visible viewport** without redaction. Review all content before sharing. The plugin adds no analytics. DSH handles browser history, drafts and attachments. Your configured provider may receive sent content and apply its retention policies.
 
-```sh
-npm ci
-npm run typecheck
-npm test
-npm run build
-```
+## 开发与许可 · Development and license
 
-首次运行浏览器测试前执行 `npx playwright install chromium`，也可以用环境变量 `CHROMIUM_PATH` 指向已有的 Chromium 可执行文件。运行 `npm run test:browser` 会重新构建插件并在 Chromium 中加载 `lib/client.js`。测试用同源页面和模拟接口覆盖 Electron guest、截图和 DSH 会话交互，真实桌面版的原生截图和消息收发需要在宿主中验证。
+使用 Node.js 24，执行 `npm ci`、`npm run typecheck`、`npm test` 和 `npm run build`。首次运行 `npm run test:browser` 前执行 `npx playwright install chromium`，或设置 `CHROMIUM_PATH`。浏览器测试使用模拟的 Electron 和会话接口。可在仓库的 [发布指南](https://github.com/shen866/dsh-browser-annotate/blob/main/docs/RELEASING.md) 查看打包和验证步骤。
 
-使用本地目录链接安装时，重新构建后重启 DSH 即可加载新版。若安装的是打包副本，需先更新安装包。
-
-## 停用与卸载
-
-在 **插件** 页面禁用或移除整个 `@local/dsh-browser-annotate` bundle 即可恢复随附的 Sidebar Browser。只禁用 bundle 内的 `dsh-browser-annotate` 插件行会保留禁用原版浏览器的 patch，导致浏览器标签页没有实现。
-
-## 上游项目
-
-本插件基于 [DeepSeek Harness 的 Sidebar Browser](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/client/ui-sidebar-browser) 修改。上游代码的版权声明和 MIT 许可见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+基于 [DeepSeek Harness Sidebar Browser](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/client/ui-sidebar-browser) 修改。Distributed under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for the upstream MIT notice.

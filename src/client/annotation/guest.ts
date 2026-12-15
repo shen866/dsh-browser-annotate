@@ -65,24 +65,6 @@ function readAnnotatedElementAtPoint(x: number, y: number): unknown {
 
   const box = element.getBoundingClientRect()
   const round = (value: number): number => Math.round(value * 100) / 100
-  const classValue = element.getAttribute('class') ?? ''
-  // Redact before generating either projection, including when the user picks
-  // a wrapper around an editor. An inert document avoids custom-element hooks.
-  const sensitive = 'textarea, input, [contenteditable]:not([contenteditable="false"])'
-  const insideEditor = element.closest(sensitive) !== null
-  let sample = element
-  if (insideEditor || element.querySelector(sensitive)) {
-    sample = document.implementation.createHTMLDocument('').importNode(element, true)
-    if (insideEditor) sample.textContent = '[redacted]'
-    for (const field of sample.querySelectorAll(sensitive)) field.textContent = '[redacted]'
-    for (const hidden of sample.querySelectorAll('script,style,noscript,[hidden]')) hidden.remove()
-  }
-  const rawText = insideEditor ? '[redacted]' : (sample as HTMLElement).innerText ?? sample.textContent ?? ''
-  const safeHtml = sample.outerHTML
-    .replace(/\sdata-dsh-annotation-[a-z0-9-]+="[^"]*"/giu, '')
-    .replace(/\svalue="[^"]*"/gi, ' value="[redacted]"')
-    .replace(/(<textarea\b[^>]*>)[\s\S]*?(<\/textarea>)/gi, '$1[redacted]$2')
-
   // Each pick owns its marker. Cleanup from a previous card cannot invalidate
   // a newer selection, even if both target the same node.
   const anchor = 'data-dsh-annotation-' + crypto.getRandomValues(new Uint32Array(3)).join('-')
@@ -90,20 +72,14 @@ function readAnnotatedElementAtPoint(x: number, y: number): unknown {
 
   return {
     tag: element.tagName.toLowerCase(),
-    id: element.id,
-    classes: classValue.trim().replace(/\s+/g, ' '),
     selector,
     xpath: `/${xpathParts.join('/')}`,
-    text: String(rawText).replace(/\s+/g, ' ').trim().slice(0, 300),
-    html: safeHtml.slice(0, 1200),
     rect: {
       x: round(box.x),
       y: round(box.y),
       width: round(box.width),
       height: round(box.height),
     },
-    url: location.href,
-    title: document.title,
     anchor,
   }
 }
@@ -120,6 +96,30 @@ export function elementAtPointScript(x: number, y: number): string {
   return `(${readAnnotatedElementAtPoint.toString()})(${JSON.stringify(left)}, ${JSON.stringify(top)})`
 }
 
+/** Only run after the user opts in. Never serialize HTML, values, attributes
+ * or embedded documents. Bound the traversal even on very large pages. */
+function readVisibleText(anchor: string): string {
+  const root = document.querySelector(`[${CSS.escape(anchor)}]`)
+  const excluded = 'input,textarea,select,option,script,style,noscript,template,iframe,object,embed,[contenteditable],[role="textbox"],[hidden],[aria-hidden="true"]'
+  if (!root || root.closest(excluded)) return ''
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  let text = ''
+  for (let i = 0; i < 500 && text.length < 300; i++) {
+    const node = walker.nextNode()
+    if (!node) break
+    const parent = node.parentElement
+    if (!parent || parent.closest(excluded)) continue
+    if (!parent.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue
+    const part = node.nodeValue?.slice(0, 300).replace(/\s+/gu, ' ').trim()
+    if (part) text += (text ? ' ' : '') + part
+  }
+  return text.slice(0, 300)
+}
+
+export function elementTextScript(anchor: string): string {
+  return `(${readVisibleText.toString()})(${JSON.stringify(anchor)})`
+}
+
 /** One computed or inline CSS declaration read from the guest element. */
 export interface GuestStyleValue {
   readonly name: string
@@ -129,7 +129,7 @@ export interface GuestStyleValue {
 /** Styles read from the guest element before any edit. */
 export interface GuestStyleSnapshot {
   readonly computed: readonly GuestStyleValue[]
-  /** Every inline declaration already present on the element. */
+  /** Inline declarations the style form may need to restore. */
   readonly inline: readonly GuestStyleValue[]
 }
 
@@ -160,9 +160,13 @@ function readElementStyles(anchor: string, properties: unknown): unknown {
     try { value = computedStyle.getPropertyValue(name) } catch { value = '' }
     computed.push({ name, value: typeof value === 'string' ? value.trim() : '' })
   }
+  const editable = document.createElement('div').style
+  for (const name of names) editable.setProperty(name, 'initial')
+  const affected = new Set(Array.from(editable))
   const inline: { name: string; value: string }[] = []
   for (let index = 0; index < element.style.length; index += 1) {
     const name = element.style.item(index)
+    if (!affected.has(name)) continue
     const priority = element.style.getPropertyPriority(name)
     inline.push({
       name,

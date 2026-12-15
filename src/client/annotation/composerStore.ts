@@ -1,10 +1,10 @@
 /** Session-scoped page annotations staged in the composer. */
-import type { BrowserAnnotatedElement, BrowserStyleChange } from './types.ts'
+import type { AnnotationTarget, BrowserStyleChange } from './types.ts'
 
 /** One annotation kept with the composer draft until it is sent or removed. */
 export interface BrowserPageAnnotation {
   readonly id: string
-  readonly element: BrowserAnnotatedElement
+  readonly element: AnnotationTarget
   readonly comment: string
   /** CSS declarations the user changed before staging the annotation. */
   readonly styles: readonly BrowserStyleChange[]

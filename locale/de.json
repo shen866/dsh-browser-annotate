@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Browser mit Anmerkungen",
-    "description": "Seiten durchsuchen, ein Element mit Screenshot und Kommentar annotieren und dem Eingabefeld der aktuellen Sitzung hinzufügen."
+    "description": "Seitenelemente auswählen, CSS-Änderungen prüfen und optional Kommentare, Text und Screenshots zum Entwurf hinzufügen."
   }
 }

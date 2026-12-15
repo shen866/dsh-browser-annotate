@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Navigateur annoté",
-    "description": "Parcourez des pages, annotez un élément avec une capture et un commentaire, puis ajoutez-le à la zone de saisie de la session actuelle."
+    "description": "Sélectionnez un élément et prévisualisez le CSS. Ajoutez au brouillon des commentaires, du texte et des captures si besoin."
   }
 }

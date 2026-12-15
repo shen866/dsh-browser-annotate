@@ -2,7 +2,29 @@
   "name": "@local/dsh-browser-annotate",
   "version": "0.1.0",
   "private": true,
-  "description": "Right-Sidebar browser with a page element annotation workflow.",
+  "releaseName": "@shen866/dsh-browser-annotate",
+  "description": "Pick page elements, preview CSS changes and stage them in a DSH draft with optional comments, text and screenshots.",
+  "license": "MIT",
+  "author": "shen866",
+  "homepage": "https://github.com/shen866/dsh-browser-annotate#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shen866/dsh-browser-annotate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shen866/dsh-browser-annotate/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "browser",
+    "annotation",
+    "css"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.2 <0.4.0"
+  },
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -16,12 +38,16 @@
     "./icon": "./icon.svg"
   },
   "files": [
-    "lib",
+    "lib/index.js",
+    "lib/index.d.ts",
+    "lib/client.js",
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
+    "LICENSE",
     "THIRD_PARTY_NOTICES.md",
-    "icon.svg"
+    "icon.svg",
+    "docs/preview.png"
   ],
   "dsh": {
     "bundle": {
@@ -42,22 +68,23 @@
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "test:browser": "npm run build && node tests/browser.mjs"
+    "test:browser": "npm run build && node tests/browser.mjs",
+    "pack:release": "node scripts/pack.mjs"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.0.5-alpha.1",
-    "@deepseek-ai/dsh-api-workspace-controller": "0.2.1-alpha.2",
-    "@deepseek-ai/dsh-brand": "0.2.1-alpha.2",
-    "@deepseek-ai/dsh-client-locale": "0.2.1-alpha.2",
-    "@deepseek-ai/dsh-client-shortcuts": "0.2.1-alpha.2",
-    "@deepseek-ai/dsh-client-store": "0.2.1-alpha.2",
-    "@deepseek-ai/dsh-client-ui-conversation": "0.2.1-alpha.2",
-    "@deepseek-ai/dsh-client-ui-dockkit": "0.2.1-alpha.2",
-    "@deepseek-ai/dsh-client-ui-primitives": "0.2.1-alpha.2",
-    "@deepseek-ai/dsh-client-ui-renderer": "0.2.1-alpha.2",
-    "@deepseek-ai/dsh-client-ui-session": "0.2.1-alpha.2",
-    "@deepseek-ai/dsh-client-ui-sidebar-right": "0.2.1-alpha.2",
-    "@deepseek-ai/dsh-client-ui-slots": "0.2.1-alpha.2",
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/dsh-api-workspace-controller": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-brand": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-locale": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-shortcuts": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-store": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-conversation": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-dockkit": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-session": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-slots": "0.3.0-rc.2",
     "@types/node": "22.20.0",
     "@types/react": "18.3.28",
     "playwright": "1.61.1",

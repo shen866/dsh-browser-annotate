@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Navegador con anotaciones",
-    "description": "Navega por páginas, anota un elemento con captura y comentario y añádelo al cuadro de diálogo de la sesión actual."
+    "description": "Selecciona elementos, previsualiza cambios de CSS y añade al borrador comentarios, texto y capturas opcionales."
   }
 }
