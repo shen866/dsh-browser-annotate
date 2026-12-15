@@ -482,27 +482,8 @@
   font: var(--dsw-font-xxxs-11);
 }
 
-.annotationOptions {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-}
-
-.annotationExcerpt {
-  flex: none;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 4px;
-  resize: vertical;
-  font: var(--dsw-font-xxs-12);
-  color: inherit;
-  background: var(--dsw-alias-bg-layer-1);
-  border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-sm);
-}
-
 .annotationShot {
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 4px;

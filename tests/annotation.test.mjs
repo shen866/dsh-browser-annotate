@@ -57,7 +57,7 @@ test('staging keeps one leading chip and preserves text, session scope and image
   updateAnnotationComment('a', annotationsOf('a').annotations[0].id, 'edited')
   const text = await codec.serialize('a')
   assert.match(text, /Screenshot: attached.*width: 90px -> 100px.*edited.*Screenshot: unavailable.*second/s)
-  assert.doesNotMatch(text, /data-dsh-annotation|HTML:|URL:|example\.test|<div>|Page: Example/)
+  assert.doesNotMatch(text, /data-dsh-annotation|HTML:|URL:|example\.test|<div>|Page: Example|Selected text:|Hello/)
   assert.equal(await codec.serialize('b'), '')
   clearAnnotations('a')
 })

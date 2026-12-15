@@ -2,9 +2,9 @@
 
 [English](#english) · [下载最新版本](https://github.com/shen866/dsh-browser-annotate/releases/latest) · [MIT](LICENSE)
 
-在 DeepSeek Harness 桌面版的右侧浏览器里选中元素，预览 CSS，把修改前后的值加入会话草稿。**只改样式就能提交，评论、元素文本和截图都可省略。** 这是基于内置 Sidebar Browser 修改的社区插件，由 shen866 独立维护。
+在 DeepSeek Harness 桌面版的右侧浏览器里选中元素，预览 CSS，把修改前后的值加入会话草稿。**只改样式也可加入草稿，无需填写评论。页面截图默认勾选，可随时取消。** 这是基于内置 Sidebar Browser 修改的社区插件，由 shen866 独立维护。
 
-![选中示例按钮，将 border-radius 改为 24px，截图与元素文本均未勾选](docs/preview.png)
+![选中示例按钮，将 border-radius 改为 24px，页面截图默认勾选](docs/preview.png)
 
 *Chromium 中的插件界面示例，使用模拟宿主和虚构页面。*
 
@@ -30,15 +30,14 @@ dsh plugin --profile desktop add @shen866/dsh-browser-annotate
 
 1. 在右侧浏览器打开 HTTP(S) 页面，点击准星。滚动到目标位置，点选高亮元素。嵌入的 iframe 只能选中外框。
 2. 切到 **样式修改**，可按属性名筛选。修改值后点 **应用** 或按回车预览，清空某项并应用可恢复该项。**还原** 撤销此次预览。也可以在 **评论** 页签只写评论。
-3. 点击 **加入草稿**。尚未应用的样式会先校验，无效值会标出。按 Esc 取消会撤销当前预览。已加入草稿的样式保留在页面上，删除注释不会撤销它。刷新页面后预览消失，插件不改写源码。
-4. 可重复标注。点会话输入框的注释标签，查看截图、文本和样式差异，编辑评论或删除注释。**加入草稿不会自动发送**，核对后再发送会话消息。
+3. 如不想附图，取消勾选 **页面截图**，然后点击 **加入草稿**。尚未应用的样式会先校验，无效值会标出。按 Esc 取消会撤销当前预览。已加入草稿的样式保留在页面上，删除注释不会撤销它。刷新页面后预览消失，插件不改写源码。
+4. 可重复标注。点会话输入框的注释标签，查看截图、评论和样式差异，编辑评论或删除注释。**加入草稿不会自动发送**，核对后再发送会话消息。
 
 ## 隐私与权限
 
 - 标注通过桌面浏览器在当前页面执行脚本，读取元素位置和常用 CSS，写入临时定位属性并按操作修改内联样式。网站脚本可能察觉这些修改。插件不添加独立遥测服务。
-- 默认草稿包含元素标签、CSS 选择器、XPath、位置尺寸、修改的样式值和你填写的评论。标注不附带页面网址、标题或 HTML。**选择器可能含业务 ID，CSS 值也可能含敏感信息。** 浏览器导航历史仍由 DSH 管理。
-- **元素文本** 需逐次勾选，最多 300 字符，可复核、编辑或取消。读取会跳过常见输入控件、可编辑区域和部分隐藏内容，无法保证过滤所有隐私信息。
-- **页面截图** 仅在勾选时截取当时的整个可见区域，最长边限制为 1400 像素。截图会标记元素，其他可见内容不会自动打码。此后修改样式不会刷新截图，可取消再勾选以重拍。
+- 标注的文字部分包含元素标签、CSS 选择器、XPath、位置尺寸、修改的样式值和你填写的评论。插件不会提取元素正文或将其填入评论，也不附带页面网址、标题或 HTML。**选择器可能含业务 ID，CSS 值也可能含敏感信息。** 浏览器导航历史仍由 DSH 管理。
+- **页面截图默认勾选**。每次选中元素时，插件会截取页面的整个可见区域并标出元素，最长边限制为 1400 像素。截图中的文字和其他信息不会自动打码。取消勾选后，本条草稿不附图。此后修改样式不会刷新截图，可取消再勾选以重拍。
 - 加入草稿会把所选内容交给 DSH 会话和附件服务。发送后可能由所配置的模型服务处理，保存期限和删除方式取决于宿主及服务商。请只分享有权披露的内容，避免在涉及账号、支付或客户资料的页面截图。网页内容可能带有恶意指令，请先审阅。
 
 ## English
@@ -49,7 +48,7 @@ In **Plugins → Add plugin**, paste the [latest tarball URL](https://github.com
 
 Select an element with the crosshair, edit a CSS property and choose **Add to draft**. Comments are optional. Review the annotations in the composer before sending. Escape cancels a preview. Staged changes affect the live DOM until reload and do not edit source files.
 
-The extension runs scripts in the guest page to inspect elements and preview styles. By default, annotations include selectors, XPath, tag, geometry, CSS changes and your comments. They omit the page URL, title and HTML. Selectors and styles may still reveal identifiers. Page text (editable, up to 300 characters) and screenshots are separate opt-ins for each selection. Screenshots capture the **whole visible viewport** without redaction. Review all content before sharing. The plugin adds no analytics. DSH handles browser history, drafts and attachments. Your configured provider may receive sent content and apply its retention policies.
+The extension runs scripts in the guest page to inspect elements and preview styles. The text portion of each annotation includes selectors, XPath, tag, geometry, CSS changes and your comments. It omits the page URL, title, HTML and element text. Selectors and styles may still reveal identifiers. Each selection automatically captures the **whole visible viewport** without redaction, including any visible text. Uncheck the screenshot option to exclude the image from that draft. Review all content before sharing. The plugin adds no analytics. DSH handles browser history, drafts and attachments. Your configured provider may receive sent content and apply its retention policies.
 
 ## 开发与许可 · Development and license
 

@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-browser-annotate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "releaseName": "@shen866/dsh-browser-annotate",
-  "description": "Pick page elements, preview CSS changes and stage them in a DSH draft with optional comments, text and screenshots.",
+  "description": "Pick page elements, preview CSS changes and stage them in a DSH draft with optional comments and screenshots.",
   "license": "MIT",
   "author": "shen866",
   "homepage": "https://github.com/shen866/dsh-browser-annotate#readme",

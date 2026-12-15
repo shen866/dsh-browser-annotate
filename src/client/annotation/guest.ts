@@ -96,30 +96,6 @@ export function elementAtPointScript(x: number, y: number): string {
   return `(${readAnnotatedElementAtPoint.toString()})(${JSON.stringify(left)}, ${JSON.stringify(top)})`
 }
 
-/** Only run after the user opts in. Never serialize HTML, values, attributes
- * or embedded documents. Bound the traversal even on very large pages. */
-function readVisibleText(anchor: string): string {
-  const root = document.querySelector(`[${CSS.escape(anchor)}]`)
-  const excluded = 'input,textarea,select,option,script,style,noscript,template,iframe,object,embed,[contenteditable],[role="textbox"],[hidden],[aria-hidden="true"]'
-  if (!root || root.closest(excluded)) return ''
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  let text = ''
-  for (let i = 0; i < 500 && text.length < 300; i++) {
-    const node = walker.nextNode()
-    if (!node) break
-    const parent = node.parentElement
-    if (!parent || parent.closest(excluded)) continue
-    if (!parent.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue
-    const part = node.nodeValue?.slice(0, 300).replace(/\s+/gu, ' ').trim()
-    if (part) text += (text ? ' ' : '') + part
-  }
-  return text.slice(0, 300)
-}
-
-export function elementTextScript(anchor: string): string {
-  return `(${readVisibleText.toString()})(${JSON.stringify(anchor)})`
-}
-
 /** One computed or inline CSS declaration read from the guest element. */
 export interface GuestStyleValue {
   readonly name: string

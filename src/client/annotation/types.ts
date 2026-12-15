@@ -40,8 +40,6 @@ export interface AnnotationTarget {
   readonly selector: string
   readonly xpath: string
   readonly rect: BrowserAnnotatedRect
-  /** Only included when the user explicitly selects a text excerpt. */
-  readonly text?: string
 }
 
 export interface BrowserAnnotatedElement extends AnnotationTarget {

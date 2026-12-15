@@ -65,7 +65,6 @@ export const zh = {
   "annotate.filter": "筛选样式属性",
   "annotate.noMatch": "没有匹配的属性",
   "annotate.capturing": "截图中…",
-  "annotate.excerpt": "元素文本",
   "annotate.shotNotice": "截图包含当前可见区域，发送前请检查敏感信息。",
   "annotate.shotFailed": "截图失败，仅添加文字",
 } satisfies Record<string, string>
@@ -140,7 +139,6 @@ export const en = {
   "annotate.filter": "Filter CSS properties",
   "annotate.noMatch": "No matching properties",
   "annotate.capturing": "Capturing…",
-  "annotate.excerpt": "Element text",
   "annotate.shotNotice": "The screenshot includes the visible page. Check for sensitive information before sending.",
   "annotate.shotFailed": "Capture failed. Text only.",
 } satisfies Record<SidebarBrowserKey, string>
@@ -219,7 +217,6 @@ export const ja = {
   "annotate.filter": "CSS プロパティを絞り込む",
   "annotate.noMatch": "該当するプロパティなし",
   "annotate.capturing": "撮影中…",
-  "annotate.excerpt": "要素のテキスト",
   "annotate.shotNotice": "表示範囲全体を撮影しました。送信前に機密情報を確認してください。",
   "annotate.shotFailed": "撮影失敗。テキストのみ。",
 } satisfies Record<keyof typeof en, string>
@@ -291,7 +288,6 @@ export const es = {
   "annotate.filter": "Filtrar propiedades CSS",
   "annotate.noMatch": "Sin coincidencias",
   "annotate.capturing": "Capturando…",
-  "annotate.excerpt": "Texto del elemento",
   "annotate.shotNotice": "Se incluye toda el área visible. Revisa los datos sensibles antes de enviar.",
   "annotate.shotFailed": "Captura fallida. Solo texto.",
 } satisfies Record<keyof typeof en, string>
@@ -363,7 +359,6 @@ export const fr = {
   "annotate.filter": "Filtrer les propriétés CSS",
   "annotate.noMatch": "Aucun résultat",
   "annotate.capturing": "Capture…",
-  "annotate.excerpt": "Texte de l’élément",
   "annotate.shotNotice": "La capture inclut la zone visible. Vérifiez les données sensibles avant l’envoi.",
   "annotate.shotFailed": "Échec de capture. Texte seul.",
 } satisfies Record<keyof typeof en, string>
@@ -435,7 +430,6 @@ export const de = {
   "annotate.filter": "CSS-Eigenschaften filtern",
   "annotate.noMatch": "Keine Treffer",
   "annotate.capturing": "Aufnahme…",
-  "annotate.excerpt": "Elementtext",
   "annotate.shotNotice": "Der sichtbare Bereich ist enthalten. Vor dem Senden auf sensible Daten prüfen.",
   "annotate.shotFailed": "Aufnahme fehlgeschlagen. Nur Text.",
 } satisfies Record<keyof typeof en, string>
@@ -507,7 +501,6 @@ export const ru = {
   "annotate.filter": "Фильтр свойств CSS",
   "annotate.noMatch": "Нет совпадений",
   "annotate.capturing": "Захват…",
-  "annotate.excerpt": "Текст элемента",
   "annotate.shotNotice": "Снимок содержит всю видимую область. Проверьте данные перед отправкой.",
   "annotate.shotFailed": "Снимок недоступен. Только текст.",
 } satisfies Record<keyof typeof en, string>
@@ -579,7 +572,6 @@ export const pt = {
   "annotate.filter": "Filtrar propriedades CSS",
   "annotate.noMatch": "Sem resultados",
   "annotate.capturing": "A capturar…",
-  "annotate.excerpt": "Texto do elemento",
   "annotate.shotNotice": "A captura inclui a área visível. Verifique os dados sensíveis antes de enviar.",
   "annotate.shotFailed": "Falha na captura. Apenas texto.",
 } satisfies Record<keyof typeof en, string>

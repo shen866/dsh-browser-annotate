@@ -4,7 +4,7 @@ import type { ReactNode, RefObject } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { SidebarBrowserKey } from '../locales.ts'
 import { useHover } from './useHover.ts'
-import { type GuestStyleValue, changeElementStylesScript, elementAtPointScript, elementTextScript, readElementStylesScript } from './guest.ts'
+import { type GuestStyleValue, changeElementStylesScript, elementAtPointScript, readElementStylesScript } from './guest.ts'
 import {
   isGuestStylePatch, isGuestStyleSnapshot, normalizeStyleValue, STYLE_PROPERTIES,
 } from './styles.ts'
@@ -89,7 +89,7 @@ async function decodeImage(source: string): Promise<HTMLImageElement> {
 /** Capture the visible guest page and draw the selected element box onto it. */
 async function capturePageShot(
   webview: WebviewLike | undefined,
-  element: BrowserAnnotatedElement,
+  rect: BrowserAnnotatedElement['rect'],
 ): Promise<File | undefined> {
   if (webview === undefined || typeof webview.capturePage !== 'function') return undefined
   try {
@@ -114,10 +114,10 @@ async function capturePageShot(
     const scaleX = outWidth / guest.width
     const scaleY = outHeight / guest.height
     const zoom = webview.getZoomFactor?.() ?? 1
-    const left = element.rect.x * zoom * scaleX
-    const top = element.rect.y * zoom * scaleY
-    const width = element.rect.width * zoom * scaleX
-    const height = element.rect.height * zoom * scaleY
+    const left = rect.x * zoom * scaleX
+    const top = rect.y * zoom * scaleY
+    const width = rect.width * zoom * scaleX
+    const height = rect.height * zoom * scaleY
     context.fillStyle = 'rgba(37, 99, 235, 0.18)'
     context.fillRect(left, top, width, height)
     context.strokeStyle = 'rgba(37, 99, 235, 0.95)'
@@ -146,9 +146,6 @@ export function BrowserAnnotationLayer(props: BrowserAnnotationLayerProps): Reac
   const { contentRef, viewportId, targetUrl, stage, t, onClose, onNotice } = props
   const [webview] = useState(() => findWebview(viewportId))
   const [previewRect, setPreviewRect] = useState<BrowserAnnotatedElement['rect'] | null>(null)
-  const [excerpt, setExcerpt] = useState<string | null>(null)
-  const [readingText, setReadingText] = useState(false)
-  const textRequest = useRef(0)
   const shotRequest = useRef(0)
   const [filter, setFilter] = useState('')
   const [invalid, setInvalid] = useState<readonly string[]>([])
@@ -293,6 +290,19 @@ export function BrowserAnnotationLayer(props: BrowserAnnotationLayerProps): Reac
     }
   }, [webview])
 
+  // A cancelled or superseded capture must never reattach itself to a draft.
+  const updateShot = useCallback(async (rect: BrowserAnnotatedElement['rect'] | null): Promise<void> => {
+    const request = ++shotRequest.current
+    const generation = generationRef.current
+    setShot(null)
+    setShotState(rect ? 'capturing' : 'idle')
+    if (!rect) return
+    const file = await capturePageShot(webview, rect)
+    if (generation !== generationRef.current || request !== shotRequest.current) return
+    setShot(file ?? null)
+    setShotState(file ? 'ready' : 'failed')
+  }, [webview])
+
   const choose = useCallback(async (clientX: number, clientY: number): Promise<void> => {
     if (selected !== null) return
     const generation = ++generationRef.current
@@ -309,42 +319,9 @@ export function BrowserAnnotationLayer(props: BrowserAnnotationLayerProps): Reac
     setSelected(info)
     anchorRef.current = info.anchor
     setStyleState('loading')
+    void updateShot(info.rect)
     void readStyles(info, generation)
-  }, [selected, queryAt, readStyles, onNotice, t, webview])
-
-  const toggleShot = async (checked: boolean): Promise<void> => {
-    if (!selected) return
-    const request = ++shotRequest.current
-    const generation = generationRef.current
-    setShot(null)
-    setShotState(checked ? 'capturing' : 'idle')
-    if (!checked) return
-    const file = await capturePageShot(webview, { ...selected, rect: previewRect ?? selected.rect })
-    if (generation !== generationRef.current || request !== shotRequest.current) return
-    setShot(file ?? null)
-    setShotState(file ? 'ready' : 'failed')
-  }
-
-  const toggleText = async (checked: boolean): Promise<void> => {
-    if (!selected || !webview) return
-    const request = ++textRequest.current
-    const generation = generationRef.current
-    setExcerpt(checked ? '' : null)
-    setReadingText(checked)
-    if (!checked) return
-    try {
-      const text = await webview.executeJavaScript(elementTextScript(selected.anchor))
-      if (generation !== generationRef.current || request !== textRequest.current) return
-      if (typeof text !== 'string') throw new Error('annotation: invalid text')
-      setExcerpt(text.slice(0, 300))
-    } catch {
-      if (generation !== generationRef.current || request !== textRequest.current) return
-      setExcerpt(null)
-      onNotice(t('annotate.failed'))
-    } finally {
-      if (generation === generationRef.current && request === textRequest.current) setReadingText(false)
-    }
-  }
+  }, [selected, queryAt, updateShot, readStyles, onNotice, t, webview])
 
   const onOverlayClick = useCallback((event: React.MouseEvent<HTMLDivElement>): void => {
     event.preventDefault()
@@ -420,7 +397,7 @@ export function BrowserAnnotationLayer(props: BrowserAnnotationLayerProps): Reac
   }, [selected, edits, styleBase, webview, t])
 
   const send = useCallback(async (): Promise<void> => {
-    if (selected === null || busy || sendingRef.current || readingText || shotState === 'capturing') return
+    if (selected === null || busy || sendingRef.current || shotState === 'capturing') return
     const generation = generationRef.current
     sendingRef.current = true
     setBusy(true)
@@ -438,7 +415,6 @@ export function BrowserAnnotationLayer(props: BrowserAnnotationLayerProps): Reac
       const result = await stage({
         element: {
           tag: selected.tag, selector: selected.selector, xpath: selected.xpath, rect: selected.rect,
-          ...(excerpt?.trim() ? { text: excerpt.trim() } : {}),
         },
         comment: comment.trim(),
         file: shot ?? undefined,
@@ -459,7 +435,7 @@ export function BrowserAnnotationLayer(props: BrowserAnnotationLayerProps): Reac
       sendingRef.current = false
       setBusy(false)
     }
-  }, [selected, busy, shotState, readingText, excerpt, comment, styleState, applyStyles, t, stage, shot, onNotice, onClose])
+  }, [selected, busy, shotState, comment, styleState, applyStyles, t, stage, shot, onNotice, onClose])
 
   const hoverLayout = useMemo((): HostBox | null => {
     if (hover === null || selected !== null) return null
@@ -498,7 +474,7 @@ export function BrowserAnnotationLayer(props: BrowserAnnotationLayerProps): Reac
   const highlight = selected !== null ? layout : hoverLayout
   const highlighted = selected ?? hover
   const badgeTop = !highlight ? 0 : highlight.top >= 26 ? highlight.top - 22 : Math.max(2, highlight.top + 4)
-  const canSend = !busy && !styleBusy && !readingText && shotState !== 'capturing'
+  const canSend = !busy && !styleBusy && shotState !== 'capturing'
     && (comment.trim() !== '' || edits.length > 0)
   const hintVisible = picking && hover === null
 
@@ -675,21 +651,14 @@ export function BrowserAnnotationLayer(props: BrowserAnnotationLayerProps): Reac
           </div>}
           {styleError !== null && <div className={css.annotationError} role="alert">{styleError}</div>}
           {error !== null && <div className={css.annotationError} role="alert">{error}</div>}
-          <div className={css.annotationOptions}>
-            <label className={css.annotationShot}>
-              <input type="checkbox" checked={excerpt !== null} disabled={busy}
-                onChange={event => { void toggleText(event.currentTarget.checked) }} />
-              {t('annotate.excerpt')}
-            </label>
-            <label className={css.annotationShot}>
-              <input type="checkbox" checked={shotState === 'capturing' || shot !== null} disabled={busy}
-                onChange={event => { void toggleShot(event.currentTarget.checked) }} />
-              {shotState === 'capturing' ? t('annotate.capturing') : t('annotate.screenshot')}
-            </label>
-          </div>
-          {excerpt !== null && <textarea className={css.annotationExcerpt} rows={2} maxLength={300}
-            aria-label={t('annotate.excerpt')} value={excerpt} disabled={busy || readingText}
-            onChange={event => setExcerpt(event.currentTarget.value)} />}
+          <label className={css.annotationShot}>
+            <input type="checkbox" checked={shotState === 'capturing' || shot !== null} disabled={busy}
+              onChange={event => {
+                void updateShot(event.currentTarget.checked ? (previewRect ?? selected.rect) : null)
+              }} />
+            {t('annotate.screenshot')}
+          </label>
+          {shotState === 'capturing' && <span className={css.annotationStyleState} role="status">{t('annotate.capturing')}</span>}
           {shot && <span className={css.annotationStyleState} role="status">{t('annotate.shotNotice')}</span>}
           {shotState === 'failed' && <span role="status" className={css.annotationShot}>{t('annotate.shotFailed')}</span>}
           <footer className={css.annotationActions}>

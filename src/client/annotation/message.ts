@@ -26,7 +26,6 @@ export function composeAnnotationText(
     `Box: x=${element.rect.x}, y=${element.rect.y}, width=${element.rect.width}, height=${element.rect.height}`,
     `Screenshot: ${screenshot ? 'attached' : 'unavailable'}`,
   ]
-  if (element.text) lines.push(`Selected text: ${JSON.stringify(element.text.slice(0, 300))}`)
   if (styles.length > 0) {
     lines.push('Style changes:')
     for (const style of styles) {
